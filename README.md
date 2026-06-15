@@ -22,6 +22,11 @@ Directories are searched recursively for `.pl`, `.pm` and `.t` files. Files that
 fail to parse are reported as warnings and skipped; the exit status is non-zero
 if any file failed.
 
+The distribution name and version recorded in symbols default to those in a
+`META.json` or `META.yml` (or their `MYMETA` variants) at the project root, if
+present. `--package-name`/`--package-version` override the metadata; when
+neither is available the defaults are `perl-project` and `0.0.0`.
+
 ## What gets indexed
 
 | Construct | SCIP symbol | Roles emitted |
@@ -43,7 +48,8 @@ if any file failed.
 | `use Module qw(name)` | call to `name` resolved to `Module` | reference |
 
 Symbols use the `scip-perl` scheme and the `cpan` package manager. The package
-name and version are supplied on the command line.
+name and version come from distribution metadata or the command line (see
+Usage).
 
 A contiguous block of `#` comment lines directly above a definition is attached
 to its symbol as documentation, so it surfaces in hover panels. If there is no
