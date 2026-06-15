@@ -6,6 +6,7 @@
 //! [SCIP]: https://github.com/sourcegraph/scip
 
 pub mod indexer;
+pub mod meta;
 pub mod pod;
 pub mod symbol;
 

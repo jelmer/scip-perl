@@ -22,14 +22,19 @@ struct Cli {
     #[arg(short, long, default_value = "index.scip")]
     output: PathBuf,
 
-    /// CPAN distribution name recorded in generated symbols.
-    #[arg(long, default_value = "perl-project")]
-    package_name: String,
+    /// CPAN distribution name recorded in generated symbols. Defaults to the
+    /// name from META.json/META.yml at the project root, else "perl-project".
+    #[arg(long)]
+    package_name: Option<String>,
 
-    /// Distribution version recorded in generated symbols.
-    #[arg(long, default_value = "0.0.0")]
-    package_version: String,
+    /// Distribution version recorded in generated symbols. Defaults to the
+    /// version from META.json/META.yml at the project root, else "0.0.0".
+    #[arg(long)]
+    package_version: Option<String>,
 }
+
+const DEFAULT_PACKAGE_NAME: &str = "perl-project";
+const DEFAULT_PACKAGE_VERSION: &str = "0.0.0";
 
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
@@ -52,10 +57,26 @@ fn main() -> anyhow::Result<()> {
         anyhow::bail!("no Perl files found in the given paths");
     }
 
+    let meta =
+        scip_perl::meta::load(&project_root).context("failed to read distribution metadata")?;
+    let (meta_name, meta_version) = match meta {
+        Some(m) => (Some(m.name), Some(m.version)),
+        None => (None, None),
+    };
+
+    let package_name = cli
+        .package_name
+        .or(meta_name)
+        .unwrap_or_else(|| DEFAULT_PACKAGE_NAME.to_string());
+    let package_version = cli
+        .package_version
+        .or(meta_version)
+        .unwrap_or_else(|| DEFAULT_PACKAGE_VERSION.to_string());
+
     let options = IndexOptions {
         project_root,
-        package_name: cli.package_name,
-        package_version: cli.package_version,
+        package_name,
+        package_version,
     };
 
     let mut had_errors = false;
