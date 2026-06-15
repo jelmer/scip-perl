@@ -1,0 +1,15 @@
+[package]
+name = "scip-perl"
+version = "0.1.0"
+edition = "2021"
+description = "SCIP (Source Code Intelligence Protocol) index generator for Perl"
+license = "Apache-2.0"
+
+[dependencies]
+scip = "0.8"
+perl-parser = "0.16"
+perl-position-tracking = "0.16"
+protobuf = "=3.7.2"
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+walkdir = "2"

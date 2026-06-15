@@ -1,0 +1,116 @@
+//! SCIP index generation for Perl source code.
+//!
+//! Parses Perl with [`perl_parser`] and emits a [SCIP] index describing
+//! definitions and references for packages, subroutines and variables.
+//!
+//! [SCIP]: https://github.com/sourcegraph/scip
+
+pub mod indexer;
+pub mod pod;
+pub mod symbol;
+
+use std::path::{Path, PathBuf};
+
+use protobuf::{EnumOrUnknown, MessageField, SpecialFields};
+use scip::types::{Index, Metadata, ProtocolVersion, TextEncoding, ToolInfo};
+use walkdir::WalkDir;
+
+use crate::indexer::{DocumentIndexer, Exports};
+use crate::symbol::SymbolBuilder;
+
+/// Options controlling index generation.
+pub struct IndexOptions {
+    /// Absolute path to the project root; relative paths are computed from it.
+    pub project_root: PathBuf,
+    /// CPAN distribution name recorded in symbols.
+    pub package_name: String,
+    /// Distribution version recorded in symbols.
+    pub package_version: String,
+}
+
+const TOOL_NAME: &str = "scip-perl";
+const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Build a SCIP [`Index`] for the given Perl source files.
+///
+/// Files that fail to parse are reported to `on_error` and skipped, so a single
+/// malformed file does not abort the whole run.
+pub fn build_index<F>(
+    files: &[PathBuf],
+    options: &IndexOptions,
+    mut on_error: F,
+) -> anyhow::Result<Index>
+where
+    F: FnMut(&Path, &anyhow::Error),
+{
+    // First pass: collect the subroutines each package defines, so imported
+    // calls can be resolved to their defining module.
+    let mut sources = Vec::with_capacity(files.len());
+    let mut exports = Exports::new();
+    for file in files {
+        let source = std::fs::read_to_string(file)
+            .map_err(|e| anyhow::anyhow!("failed to read {}: {e}", file.display()))?;
+        crate::indexer::collect_exports(&source, &mut exports);
+        sources.push((file, source));
+    }
+
+    let mut documents = Vec::new();
+    for (file, source) in &sources {
+        let relative_path = relative_path(&options.project_root, file);
+        let builder = SymbolBuilder::new(
+            options.package_name.clone(),
+            options.package_version.clone(),
+        );
+
+        match DocumentIndexer::index(source, &relative_path, builder, &exports) {
+            Ok(document) => documents.push(document),
+            Err(e) => on_error(file, &e),
+        }
+    }
+
+    let metadata = Metadata {
+        version: EnumOrUnknown::new(ProtocolVersion::UnspecifiedProtocolVersion),
+        tool_info: MessageField::some(ToolInfo {
+            name: TOOL_NAME.to_string(),
+            version: TOOL_VERSION.to_string(),
+            arguments: Vec::new(),
+            special_fields: SpecialFields::new(),
+        }),
+        project_root: format!("file://{}", options.project_root.display()),
+        text_document_encoding: EnumOrUnknown::new(TextEncoding::UTF8),
+        special_fields: SpecialFields::new(),
+    };
+
+    Ok(Index {
+        metadata: MessageField::some(metadata),
+        documents,
+        external_symbols: Vec::new(),
+        special_fields: SpecialFields::new(),
+    })
+}
+
+/// Recursively collect `.pl`, `.pm` and `.t` files under `root`.
+pub fn discover_perl_files(root: &Path) -> Vec<PathBuf> {
+    if root.is_file() {
+        return vec![root.to_path_buf()];
+    }
+    WalkDir::new(root)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|entry| entry.file_type().is_file())
+        .map(|entry| entry.into_path())
+        .filter(|path| {
+            matches!(
+                path.extension().and_then(|e| e.to_str()),
+                Some("pl") | Some("pm") | Some("t")
+            )
+        })
+        .collect()
+}
+
+fn relative_path(root: &Path, file: &Path) -> String {
+    file.strip_prefix(root)
+        .unwrap_or(file)
+        .to_string_lossy()
+        .into_owned()
+}
