@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2021"
 description = "SCIP (Source Code Intelligence Protocol) index generator for Perl"
 license = "Apache-2.0"
+repository = "https://github.com/jelmer/scip-perl"
+readme = "README.md"
 
 [dependencies]
 scip = "0.8"
