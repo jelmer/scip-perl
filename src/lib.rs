@@ -138,9 +138,19 @@ fn is_xs_path(path: &Path) -> bool {
         .unwrap_or(false)
 }
 
+/// The path of `file` relative to the project `root`, as a clean root-relative
+/// SCIP `relative_path` (no leading `./`). `root` is absolute (canonicalized by
+/// the caller); `file` may be relative (e.g. `./inc/Foo.pm` when the tool was run
+/// with a relative path argument), so it is resolved to absolute before stripping
+/// the root. Falls back to the input with any leading `./` removed if it can't be
+/// made relative to the root.
 fn relative_path(root: &Path, file: &Path) -> String {
-    file.strip_prefix(root)
-        .unwrap_or(file)
+    let absolute = file
+        .canonicalize()
+        .unwrap_or_else(|_| std::env::current_dir().unwrap_or_default().join(file));
+    let rel = absolute.strip_prefix(root).unwrap_or(file);
+    rel.strip_prefix("./")
+        .unwrap_or(rel)
         .to_string_lossy()
         .into_owned()
 }
@@ -148,6 +158,7 @@ fn relative_path(root: &Path, file: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     #[test]
     fn recognises_standard_extensions() {
@@ -180,5 +191,29 @@ mod tests {
         for name in ["README.md", "Cargo.toml", "cpanfile.bak", "foo.txt"] {
             assert!(!is_perl_file(Path::new(name)), "{name}");
         }
+    }
+
+    #[test]
+    fn relative_path_is_root_relative_without_dot_slash() {
+        // A real tree so canonicalize() resolves; the canonicalized root is what
+        // the tool passes in.
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().canonicalize().unwrap();
+        fs::create_dir_all(root.join("inc/Module/Install")).unwrap();
+        let target = root.join("inc/Module/Install/Base.pm");
+        fs::write(&target, "1;\n").unwrap();
+
+        // An absolute file under the root strips cleanly.
+        assert_eq!(relative_path(&root, &target), "inc/Module/Install/Base.pm");
+
+        // A `./`-relative path (as WalkDir yields when run with a relative arg)
+        // resolves to the same root-relative path -- no leading `./`. Run from the
+        // root so the relative path resolves there.
+        let prev = std::env::current_dir().unwrap();
+        std::env::set_current_dir(&root).unwrap();
+        let dotted = std::path::Path::new("./inc/Module/Install/Base.pm");
+        let got = relative_path(&root, dotted);
+        std::env::set_current_dir(prev).unwrap();
+        assert_eq!(got, "inc/Module/Install/Base.pm");
     }
 }
