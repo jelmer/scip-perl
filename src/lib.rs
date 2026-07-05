@@ -100,7 +100,10 @@ where
     })
 }
 
-/// Recursively collect `.pl`, `.pm`, `.t` and `.xs` files under `root`.
+/// Recursively collect Perl source files under `root`.
+///
+/// Recognises the extensions `.pl`, `.pm`, `.t`, `.xs`, `.pod` and `.PL`
+/// (case-insensitively), plus the bare filename `cpanfile`.
 pub fn discover_perl_files(root: &Path) -> Vec<PathBuf> {
     if root.is_file() {
         return vec![root.to_path_buf()];
@@ -110,17 +113,29 @@ pub fn discover_perl_files(root: &Path) -> Vec<PathBuf> {
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
         .map(|entry| entry.into_path())
-        .filter(|path| {
-            matches!(
-                path.extension().and_then(|e| e.to_str()),
-                Some("pl") | Some("pm") | Some("t") | Some("xs")
-            )
-        })
+        .filter(|path| is_perl_file(path))
         .collect()
 }
 
+/// Whether `path` names a file this indexer should process.
+fn is_perl_file(path: &Path) -> bool {
+    if path.file_name().and_then(|n| n.to_str()) == Some("cpanfile") {
+        return true;
+    }
+    matches!(
+        path.extension()
+            .and_then(|e| e.to_str())
+            .map(|e| e.to_ascii_lowercase())
+            .as_deref(),
+        Some("pl" | "pm" | "t" | "xs" | "pod")
+    )
+}
+
 fn is_xs_path(path: &Path) -> bool {
-    path.extension().and_then(|e| e.to_str()) == Some("xs")
+    path.extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.eq_ignore_ascii_case("xs"))
+        .unwrap_or(false)
 }
 
 fn relative_path(root: &Path, file: &Path) -> String {
@@ -128,4 +143,42 @@ fn relative_path(root: &Path, file: &Path) -> String {
         .unwrap_or(file)
         .to_string_lossy()
         .into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recognises_standard_extensions() {
+        for name in [
+            "foo.pl",
+            "Foo.pm",
+            "t/some.t",
+            "src/Foo.xs",
+            "docs/Guide.pod",
+        ] {
+            assert!(is_perl_file(Path::new(name)), "{name}");
+        }
+    }
+
+    #[test]
+    fn recognises_uppercase_extensions() {
+        for name in ["Makefile.PL", "Build.PL", "Foo.PM"] {
+            assert!(is_perl_file(Path::new(name)), "{name}");
+        }
+    }
+
+    #[test]
+    fn recognises_cpanfile_by_name() {
+        assert!(is_perl_file(Path::new("cpanfile")));
+        assert!(is_perl_file(Path::new("dist/cpanfile")));
+    }
+
+    #[test]
+    fn ignores_unrelated_files() {
+        for name in ["README.md", "Cargo.toml", "cpanfile.bak", "foo.txt"] {
+            assert!(!is_perl_file(Path::new(name)), "{name}");
+        }
+    }
 }
