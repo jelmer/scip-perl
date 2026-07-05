@@ -18,9 +18,9 @@ scip-perl lib/ bin/script.pl -o out.scip \
     --package-name My-Dist --package-version 1.23
 ```
 
-Directories are searched recursively for `.pl`, `.pm` and `.t` files. Files that
-fail to parse are reported as warnings and skipped; the exit status is non-zero
-if any file failed.
+Directories are searched recursively for `.pl`, `.pm`, `.t` and `.xs` files.
+Files that fail to parse are reported as warnings and skipped; the exit status
+is non-zero if any file failed.
 
 The distribution name and version recorded in symbols default to those in a
 `META.json` or `META.yml` (or their `MYMETA` variants) at the project root, if
@@ -46,6 +46,9 @@ neither is available the defaults are `perl-project` and `0.0.0`.
 | `$obj->method` | resolved when `$obj` was assigned from `Class->...`, else current package | reference |
 | `use Module` | `Module/` (namespace) | import |
 | `use Module qw(name)` | call to `name` resolved to `Module` | reference |
+| `MODULE = Foo` (XS) | `Foo/` (namespace) | import |
+| `PACKAGE = Foo::Bar` (XS) | `Foo/Bar/` (namespace) | definition |
+| XSUB `foo_add(...)` under `PREFIX = foo_` | `Foo/Bar/add().` (method) | definition |
 
 Symbols use the `scip-perl` scheme and the `cpan` package manager. The package
 name and version come from distribution metadata or the command line (see
@@ -79,6 +82,12 @@ lightweight and does not attempt full type inference:
   heading attaches to the next definition whose name it matches. Prose not under
   a name-matching heading is not associated with any symbol. Inline formatting
   codes (`B<>`, `C<>`, `I<>`, `L<>`, `E<>`, ...) are rendered to plain text.
+- XS files are parsed line by line: only `MODULE`/`PACKAGE`/`PREFIX` directives
+  and XSUB declarations (a return type followed by `name(args)`) are recognised.
+  The C portion is ignored, so references from C code to Perl symbols and vice
+  versa are not indexed. XSUB names are exported under the enclosing PACKAGE
+  with the current PREFIX stripped, matching how `xsubpp` names the resulting
+  Perl subs.
 
 ## Development
 

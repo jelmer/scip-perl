@@ -9,6 +9,7 @@ pub mod indexer;
 pub mod meta;
 pub mod pod;
 pub mod symbol;
+pub mod xs;
 
 use std::path::{Path, PathBuf};
 
@@ -51,7 +52,11 @@ where
     for file in files {
         let source = std::fs::read_to_string(file)
             .map_err(|e| anyhow::anyhow!("failed to read {}: {e}", file.display()))?;
-        crate::indexer::collect_exports(&source, &mut exports);
+        if is_xs_path(file) {
+            crate::xs::collect_exports(&source, &mut exports);
+        } else {
+            crate::indexer::collect_exports(&source, &mut exports);
+        }
         sources.push((file, source));
     }
 
@@ -62,6 +67,11 @@ where
             options.package_name.clone(),
             options.package_version.clone(),
         );
+
+        if is_xs_path(file) {
+            documents.push(crate::xs::index(source, &relative_path, &builder));
+            continue;
+        }
 
         match DocumentIndexer::index(source, &relative_path, builder, &exports) {
             Ok(document) => documents.push(document),
@@ -90,7 +100,7 @@ where
     })
 }
 
-/// Recursively collect `.pl`, `.pm` and `.t` files under `root`.
+/// Recursively collect `.pl`, `.pm`, `.t` and `.xs` files under `root`.
 pub fn discover_perl_files(root: &Path) -> Vec<PathBuf> {
     if root.is_file() {
         return vec![root.to_path_buf()];
@@ -103,10 +113,14 @@ pub fn discover_perl_files(root: &Path) -> Vec<PathBuf> {
         .filter(|path| {
             matches!(
                 path.extension().and_then(|e| e.to_str()),
-                Some("pl") | Some("pm") | Some("t")
+                Some("pl") | Some("pm") | Some("t") | Some("xs")
             )
         })
         .collect()
+}
+
+fn is_xs_path(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()) == Some("xs")
 }
 
 fn relative_path(root: &Path, file: &Path) -> String {
