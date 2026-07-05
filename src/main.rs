@@ -9,7 +9,7 @@ use scip_perl::{build_index, discover_perl_files, IndexOptions};
 #[command(name = "scip-perl", version, about)]
 struct Cli {
     /// Files or directories to index. Directories are searched recursively for
-    /// .pl, .pm and .t files.
+    /// .pl, .pm, .t and .xs files.
     #[arg(default_value = ".")]
     paths: Vec<PathBuf>,
 
