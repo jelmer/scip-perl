@@ -18,9 +18,10 @@ scip-perl lib/ bin/script.pl -o out.scip \
     --package-name My-Dist --package-version 1.23
 ```
 
-Directories are searched recursively for `.pl`, `.pm`, `.t` and `.xs` files.
-Files that fail to parse are reported as warnings and skipped; the exit status
-is non-zero if any file failed.
+Directories are searched recursively for `.pl`, `.pm`, `.t`, `.xs`, `.pod` and
+`.PL` files (extensions are matched case-insensitively), plus any file named
+`cpanfile`. Files that fail to parse are reported as warnings and skipped; the
+exit status is non-zero if any file failed.
 
 The distribution name and version recorded in symbols default to those in a
 `META.json` or `META.yml` (or their `MYMETA` variants) at the project root, if
