@@ -1,7 +1,7 @@
 //! Walks a parsed Perl AST and emits SCIP occurrences and symbol information
 //! for a single source document.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use perl_parser::{Node, NodeKind, Parser, SourceLocation};
 use perl_position_tracking::PositionMapper;
@@ -67,7 +67,7 @@ pub struct DocumentIndexer<'a> {
     symbols: SymbolBuilder,
     occurrences: Vec<Occurrence>,
     /// Symbol metadata keyed by symbol string, so each symbol is described once.
-    symbol_info: HashMap<String, SymbolInformation>,
+    symbol_info: BTreeMap<String, SymbolInformation>,
     /// Stack of enclosing package names; the top is the current scope.
     package_stack: Vec<String>,
     /// Lexical variables in scope, mapping `sigil+name` to a local symbol id.
@@ -97,7 +97,7 @@ impl<'a> DocumentIndexer<'a> {
             mapper: PositionMapper::new(source),
             symbols,
             occurrences: Vec::new(),
-            symbol_info: HashMap::new(),
+            symbol_info: BTreeMap::new(),
             package_stack: vec![DEFAULT_PACKAGE.to_string()],
             lexicals: vec![HashMap::new()],
             next_local: 0,
