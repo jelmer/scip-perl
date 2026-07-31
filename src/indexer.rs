@@ -373,6 +373,7 @@ impl<'a> DocumentIndexer<'a> {
 
             NodeKind::Method {
                 name,
+                name_span,
                 body,
                 signature,
                 ..
@@ -381,8 +382,7 @@ impl<'a> DocumentIndexer<'a> {
                 let symbol = self.symbols.subroutine(&package, name);
                 self.define_symbol(&symbol, name, symbol_information::Kind::Method);
                 self.document_definition(&symbol, node.location.start, Some(name));
-                // The Method node carries no name span; narrow onto the name.
-                let span = self.name_span(node.location, name);
+                let span = name_span.unwrap_or_else(|| self.name_span(node.location, name));
                 self.add_definition(
                     span,
                     node.location,
@@ -397,6 +397,7 @@ impl<'a> DocumentIndexer<'a> {
 
             NodeKind::Class {
                 name,
+                name_span,
                 parents,
                 body,
             } => {
@@ -404,7 +405,7 @@ impl<'a> DocumentIndexer<'a> {
                 self.define_symbol(&symbol, name, symbol_information::Kind::Class);
                 self.document_definition(&symbol, node.location.start, None);
                 self.add_definition(
-                    self.name_span(node.location, name),
+                    name_span.unwrap_or_else(|| self.name_span(node.location, name)),
                     node.location,
                     symbol.clone(),
                     SymbolRole::Definition as i32,

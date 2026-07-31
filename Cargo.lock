@@ -456,29 +456,30 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "perl-ast"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cdf88d6adce8bd8e54c5e2b1e318f632b0ce46a99db30c383913374e276ccbc0"
+checksum = "3400b5da583e4025e772454eb4ea4719113b82a19e65b34727536d3e2a1e9ea7"
 dependencies = [
  "perl-ast-v2",
  "perl-position-tracking",
  "perl-token",
+ "strum",
 ]
 
 [[package]]
 name = "perl-ast-v2"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7991ac70078abd4bee53f773024cf732207ef4ca0ea1db9132b6f5963b7949a6"
+checksum = "38e5b532e908e22a3e7f3c3f4e727049ff71c977b94552cd3f3a517bcc052aca"
 dependencies = [
  "perl-position-tracking",
 ]
 
 [[package]]
 name = "perl-lexer"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e83bd9ee3caa20202f1accd197f0739c62db30ef5f96408d09571ba1f18c9984"
+checksum = "73fc97b6c235bf23ae961b7c9826e9e7cd1c39874fd8e6f2d7669e62e84b1844"
 dependencies = [
  "memchr",
  "perl-position-tracking",
@@ -490,9 +491,9 @@ dependencies = [
 
 [[package]]
 name = "perl-module"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "70565da52f8096e7fbebbd9effa1ca8b9c1a93ef66f22982878ca6232333340c"
+checksum = "a34f06f299e98069ff34bc8c1ace0b49b66825f1758724340c7a50842159cd06"
 dependencies = [
  "perl-parser-core",
  "perl-workspace",
@@ -501,9 +502,9 @@ dependencies = [
 
 [[package]]
 name = "perl-parser"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9a465fec60abe747616ac4fe6c0b14c905ec405b584a2f2a594b4a6e308e3e00"
+checksum = "8c567d8bba25fbcb9a70fa8649535764d54e4b8d8461639fd280f7d740371814"
 dependencies = [
  "lsp-types",
  "perl-ast",
@@ -524,9 +525,9 @@ dependencies = [
 
 [[package]]
 name = "perl-parser-core"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87cb43c715b81a26a35e7ab18eda5fbdfda05c395db66361dc3848def43847d5"
+checksum = "bc2067e87ebef1b6c93c87244f01d23a3f8b298c0648e89915c8d809a8a835df"
 dependencies = [
  "perl-ast",
  "perl-ast-v2",
@@ -541,9 +542,9 @@ dependencies = [
 
 [[package]]
 name = "perl-position-tracking"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9827d734cee41eac1b56cc1c0d3f65c33fd9738700fab4bfd1224e7e96fabe4"
+checksum = "2352b7f25557b422a6ad455042a26ee415bdfac11b6676dbce738784b0d29c4f"
 dependencies = [
  "lsp-types",
  "ropey",
@@ -553,27 +554,27 @@ dependencies = [
 
 [[package]]
 name = "perl-pragma"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "989307b3cdc5c5c1bf8883fde75036626c6fab40a49b07008595463950ba658d"
+checksum = "89e60ed112f9fbad450c1d572654bb8b6f7d769443d037d1a4b8d6f7d992705e"
 dependencies = [
  "perl-ast",
 ]
 
 [[package]]
 name = "perl-regex"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b34f8c17774ccc8af7e9a4f74c7fc78b9ed68b646299cdf48f998296238c4c80"
+checksum = "86ed1cbc63b1d728d239615cdbaf0a3bece1ba746420677c819e4faac01c7b62"
 dependencies = [
  "thiserror 2.0.18",
 ]
 
 [[package]]
 name = "perl-semantic-analyzer"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af2525b719a97c3626615ba3c4dc8522e0ab2352171defd5c3c7aa39036ddd7d"
+checksum = "c4edc973f0f66587b4fa4a5b494bf6f8d82c61913f319f6a462bcf99706d7b8c"
 dependencies = [
  "perl-module",
  "perl-parser-core",
@@ -586,18 +587,18 @@ dependencies = [
 
 [[package]]
 name = "perl-semantic-facts"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ece3294fd0cfcaabdeb71406e367554be3a4655ed550db4528dd66c3afb0f4ca"
+checksum = "981575269ee9460d404bb5d6af1a4c0bc4b82a85e305cc7c3a043ae9129a9059"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "perl-symbol"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "820d470eacc4a026d2d609d483e5851e80e6ae7d9aff38e3da1be0dc2ff304fb"
+checksum = "60b9a418ef47137a38d8e20a9be97552ae6e5241e1259a6877ecd6b1cf055289"
 dependencies = [
  "perl-ast",
  "perl-semantic-facts",
@@ -606,9 +607,9 @@ dependencies = [
 
 [[package]]
 name = "perl-tdd-support"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb3fc809824355ffd020f48eadcbb17a3cf0647bafaaf2e9666616ee63584aec"
+checksum = "1a271df6eaad99cf558477285bc611877db221fb69a8f7135039e3b411944627"
 dependencies = [
  "lsp-types",
  "perl-parser-core",
@@ -620,21 +621,21 @@ dependencies = [
 
 [[package]]
 name = "perl-test-must"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d02c9b44908444e6dce396f4359641d0586b6dd30406549ea949e092984cbeb"
+checksum = "922e7b508ad4a80addf4704e4319b624ecfb81bff89257c367ff83a960dd345b"
 
 [[package]]
 name = "perl-token"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6427e1dbc4cd446ee4b31ab45d394d74779b3537fc7e7fed57e09604d470bed9"
+checksum = "b89dde53c8f215ac2c9309a269878da31146522e5744d1e42ec46422bb7be8e4"
 
 [[package]]
 name = "perl-uri"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6ce640c9ccf981ec3f86cc3fad0ec6cfb863a1780f792e1f15b1b7de23d83c6"
+checksum = "3e3200bcf19c6cd46240f9668e3d41e1a6b4708d96ed6488dd01ff3da4b40e1b"
 dependencies = [
  "percent-encoding",
  "url",
@@ -642,9 +643,9 @@ dependencies = [
 
 [[package]]
 name = "perl-workspace"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd9cf4d7418b86278767eef7926f077d66c48a6b6829f855f2e0b488ee1e6f2d"
+checksum = "2f570e4f4769b2b532768363ace9dc2a2d967da317ab5e659aff35f1a82f71e8"
 dependencies = [
  "lsp-types",
  "parking_lot",
@@ -662,9 +663,9 @@ dependencies = [
 
 [[package]]
 name = "phf"
-version = "0.13.1"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf"
+checksum = "010378780309880b08997fae13be7834dba947d36393bd372f2b1556deb2a2f6"
 dependencies = [
  "phf_macros",
  "phf_shared",
@@ -673,9 +674,9 @@ dependencies = [
 
 [[package]]
 name = "phf_generator"
-version = "0.13.1"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "135ace3a761e564ec88c03a77317a7c6b80bb7f7135ef2544dbe054243b89737"
+checksum = "aeb62e0959d5a1bebc965f4d15d9e2b7cea002b6b0f5ba8cde6cc26738467100"
 dependencies = [
  "fastrand",
  "phf_shared",
@@ -683,9 +684,9 @@ dependencies = [
 
 [[package]]
 name = "phf_macros"
-version = "0.13.1"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "812f032b54b1e759ccd5f8b6677695d5268c588701effba24601f6932f8269ef"
+checksum = "5fa8d0ca26d424d27630da600c6624696e7dec8bf7b3b492b383c5dc49e5e085"
 dependencies = [
  "phf_generator",
  "phf_shared",
@@ -696,9 +697,9 @@ dependencies = [
 
 [[package]]
 name = "phf_shared"
-version = "0.13.1"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266"
+checksum = "c6fd9027e2d9319be6349febd1db4e8d02aa544921200c9b777720ac34a3aa89"
 dependencies = [
  "siphasher",
 ]
@@ -988,6 +989,27 @@ name = "strsim"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
+
+[[package]]
+name = "strum"
+version = "0.28.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"
+dependencies = [
+ "strum_macros",
+]
+
+[[package]]
+name = "strum_macros"
+version = "0.28.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664"
+dependencies = [
+ "heck",
+ "proc-macro2",
+ "quote",
+ "syn",
+]
 
 [[package]]
 name = "syn"
