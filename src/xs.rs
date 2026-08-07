@@ -305,11 +305,11 @@ pub fn index(source: &str, relative_path: &str, symbols: &SymbolBuilder) -> Docu
     let mapper = PositionMapper::new(source);
 
     let mut occurrences = Vec::new();
-    let mut symbol_info: std::collections::HashMap<String, SymbolInformation> =
-        std::collections::HashMap::new();
+    let mut symbol_info: std::collections::BTreeMap<String, SymbolInformation> =
+        std::collections::BTreeMap::new();
 
     let define = |occurrences: &mut Vec<Occurrence>,
-                  symbol_info: &mut std::collections::HashMap<String, SymbolInformation>,
+                  symbol_info: &mut std::collections::BTreeMap<String, SymbolInformation>,
                   symbol: &str,
                   display_name: &str,
                   kind: symbol_information::Kind,
