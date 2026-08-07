@@ -9,8 +9,8 @@ readme = "README.md"
 
 [dependencies]
 scip = "0.8"
-perl-parser = "0.16"
-perl-position-tracking = "0.16"
+perl-parser = "0.17"
+perl-position-tracking = "0.17"
 protobuf = "=3.7.2"
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
