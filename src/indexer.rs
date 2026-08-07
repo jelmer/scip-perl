@@ -76,6 +76,8 @@ pub struct DocumentIndexer<'a> {
     /// Stack of enclosing named-definition symbols (subs, classes, packages),
     /// used to populate `enclosing_symbol` for nested definitions.
     enclosing_def: Vec<String>,
+    /// Locations from the root to the node currently being visited.
+    ast_path: Vec<SourceLocation>,
     /// POD documentation sections parsed from the source, in order of
     /// appearance; matched to definitions by source position.
     pod_docs: Vec<crate::pod::Section>,
@@ -102,6 +104,7 @@ impl<'a> DocumentIndexer<'a> {
             lexicals: vec![HashMap::new()],
             next_local: 0,
             enclosing_def: Vec::new(),
+            ast_path: Vec::new(),
             pod_docs: crate::pod::extract(source),
             exports,
             imports: HashMap::new(),
@@ -169,6 +172,19 @@ impl<'a> DocumentIndexer<'a> {
         }
     }
 
+    /// Return the node span widened to include its immediate children. Most
+    /// parser nodes already do this, but declaration nodes can stop before
+    /// their initializer.
+    fn node_span(node: &Node) -> SourceLocation {
+        // SourceLocation is Copy, so this mutates a local value, not the AST.
+        let mut span = node.location;
+        node.for_each_child(|child| {
+            span.start = span.start.min(child.location.start);
+            span.end = span.end.max(child.location.end);
+        });
+        span
+    }
+
     fn add_occurrence(
         &mut self,
         loc: SourceLocation,
@@ -176,6 +192,13 @@ impl<'a> DocumentIndexer<'a> {
         roles: i32,
         syntax_kind: SyntaxKind,
     ) {
+        let enclosing_range = self
+            .ast_path
+            .iter()
+            .rfind(|parent| parent.start != loc.start || parent.end != loc.end)
+            .copied()
+            .map(|parent| self.range(parent))
+            .unwrap_or_default();
         self.occurrences.push(Occurrence {
             range: self.range(loc),
             symbol,
@@ -183,7 +206,7 @@ impl<'a> DocumentIndexer<'a> {
             override_documentation: Vec::new(),
             syntax_kind: EnumOrUnknown::new(syntax_kind),
             diagnostics: Vec::new(),
-            enclosing_range: Vec::new(),
+            enclosing_range,
             special_fields: SpecialFields::new(),
         });
     }
@@ -304,6 +327,7 @@ impl<'a> DocumentIndexer<'a> {
     }
 
     fn visit(&mut self, node: &Node) {
+        self.ast_path.push(Self::node_span(node));
         match &node.kind {
             NodeKind::Package {
                 name,
@@ -528,6 +552,7 @@ impl<'a> DocumentIndexer<'a> {
 
             _ => self.visit_children(node),
         }
+        self.ast_path.pop();
     }
 
     fn visit_children(&mut self, node: &Node) {
@@ -670,7 +695,10 @@ impl<'a> DocumentIndexer<'a> {
         let NodeKind::Signature { parameters } = &signature.kind else {
             return;
         };
+        self.ast_path.push(Self::node_span(signature));
         for param in parameters {
+            let parameter_loc = Self::node_span(param);
+            self.ast_path.push(parameter_loc);
             match &param.kind {
                 NodeKind::MandatoryParameter { variable }
                 | NodeKind::SlurpyParameter { variable }
@@ -686,7 +714,9 @@ impl<'a> DocumentIndexer<'a> {
                 }
                 _ => self.visit(param),
             }
+            self.ast_path.pop();
         }
+        self.ast_path.pop();
     }
 
     fn declare_parameter(&mut self, variable: &Node) {
@@ -1245,6 +1275,25 @@ mod tests {
         // Name range is just `f`; the enclosing range spans the whole sub.
         assert_eq!(occ.range, vec![0, 4, 0, 5]);
         assert_eq!(occ.enclosing_range, vec![0, 0, 2, 1]);
+    }
+
+    #[test]
+    fn occurrences_have_enclosing_ranges() {
+        let doc = index("sub caller {\n    my $value = 1;\n    target($value + 1);\n}\n");
+        let call = occ_for(&doc, "scip-perl cpan test-dist 0.1.0 main/target().");
+        assert_eq!(call.enclosing_range, vec![2, 4, 2, 22]);
+
+        let reference = doc
+            .occurrences
+            .iter()
+            .find(|occ| {
+                occ.symbol == "local 0" && occ.symbol_roles == SymbolRole::ReadAccess as i32
+            })
+            .expect("$value reference");
+        assert_eq!(reference.enclosing_range, vec![2, 11, 2, 21]);
+
+        let definition = occ_for(&doc, "local 0");
+        assert_eq!(definition.enclosing_range, vec![1, 4, 1, 17]);
     }
 
     #[test]

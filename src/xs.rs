@@ -364,7 +364,7 @@ pub fn index(source: &str, relative_path: &str, symbols: &SymbolBuilder) -> Docu
             override_documentation: Vec::new(),
             syntax_kind: EnumOrUnknown::new(SyntaxKind::IdentifierNamespace),
             diagnostics: Vec::new(),
-            enclosing_range: Vec::new(),
+            enclosing_range: byte_range(module.line_start, module.line_end),
             special_fields: SpecialFields::new(),
         });
 
@@ -552,6 +552,7 @@ mod tests {
             .find(|o| o.symbol_roles == SymbolRole::Import as i32)
             .expect("import occurrence");
         assert_eq!(import.symbol, "scip-perl cpan test-dist 0.1.0 Foo/Bar/");
+        assert_eq!(import.enclosing_range, vec![0, 0, 0, 41]);
         let def = doc
             .occurrences
             .iter()
